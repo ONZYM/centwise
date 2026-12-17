@@ -4,7 +4,7 @@
 
 CentWise reads the usage logs that Claude Code, Codex and Gemini CLI keep on your computer. It replays your sessions on any of 4,700+ priced models, including the cost of rebuilding the prompt cache. No account, no proxy, nothing uploaded.
 
-> **Status: early release.** It is tested on invented logs, and its Codex and Gemini totals match ccusage on those. It still needs testing on more real logs. Please report anything that looks wrong.
+> **Status: early release.** So far it has only been tested on invented logs, on Linux. Its Codex and Gemini totals match ccusage on those. It has not been tested on real logs, macOS or Windows yet, so please report anything that looks wrong.
 
 ## Install
 
