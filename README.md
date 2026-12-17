@@ -2,9 +2,39 @@
 
 **See what your coding agents really cost, and whether a cheaper model would have helped.**
 
-CentWise reads the usage logs Claude Code and Codex already keep on your computer. It prices every request, then replays your sessions against other models with prompt caching included. No proxy, no account, no prompts leaving your machine.
+CentWise reads the usage logs that Claude Code, Codex and Gemini CLI keep on your computer. It replays your sessions on any of 4,700+ priced models, including the cost of rebuilding the prompt cache. No account, no proxy, nothing uploaded.
 
-> **Status: pre-release.** The replay engine in `crates/centwise-core` works and is tested. The commands below describe v0.1 and are not available yet.
+> **Status: early release.** It is tested on invented logs, and its Codex and Gemini totals match ccusage on those. It still needs testing on more real logs. Please report anything that looks wrong.
+
+## Install
+
+You need [Rust](https://rustup.rs) 1.82 or later.
+
+```bash
+cargo install --git https://github.com/ONZYM/centwise centwise
+```
+
+## Use
+
+```bash
+centwise whatif                                  # compare the main Claude, GPT and Gemini models
+centwise whatif --model gpt-6-luna               # one model; repeat --model for more
+centwise whatif --all-models --top 20            # rank every priced model that supports tools
+centwise whatif --session ID --prompt 4 --model claude-sonnet-5-5   # hand over one prompt
+centwise check --model claude-sonnet-5-5         # test handing over each prompt in turn
+centwise sessions                                # list your sessions and their cost
+centwise models gemini                           # search the price list
+```
+
+Filter with `--agent`, `--project`, `--session` and `--days`. Run `centwise help` for everything.
+
+`check` looks for prompts that seem cheaper on another model but aren't. On the invented test session:
+
+```text
+6 look cheaper if you only compare prices. With the cache rebuild included:
+       0  still cheaper
+       6  actually cost MORE
+```
 
 ## Why caching matters
 
@@ -39,31 +69,48 @@ Run it yourself: `cargo test -p centwise-core table -- --nocapture`
 
 These figures cover cost only. They don't show whether the small model would have done the job.
 
-## Planned for v0.1
-
-```bash
-centwise import                       # read local Claude Code and Codex logs
-centwise report                       # actual cost per session, to check replays against
-centwise whatif --model <model-id>    # replay your sessions on another model
-centwise whatif --policy new-sessions --model <model-id>
-centwise prices                       # show every price used, its date and source
-```
-
-`whatif` gives a range when the logs can't settle how much cache would have been reused. If a price is missing, it stops and says so.
-
 ## What the numbers mean
 
 - **API-equivalent cost.** On a subscription, this is what your usage would have cost at list prices, not what you paid.
 - **Same work assumed.** A replay keeps your logged token counts. Another model might write more, need more attempts or fail.
 - **Estimate, not invoice.** Your provider's bill is the final word.
+- **A range means the logs can't settle it.** They don't always show how much cache could have been reused, so you get the lowest and highest cost.
+
+### Known limits
+
+- Models split the same text into different numbers of tokens. This matters most when comparing across providers.
+- Cache lifetimes: Claude uses 5 minutes, or 1 hour if your session used one-hour caching. GPT-5.6 and later use 30 minutes. Elsewhere the range covers 5 to 60 minutes, because no lifetime is guaranteed.
+- Minimum cache sizes, fast and priority modes, batch discounts and tool fees are not included.
+- Forked Codex sessions are left out, because they repeat their parent's history. CentWise tells you how many.
+- Today's prices are applied to old sessions.
+- A cheap model at the top of `--all-models` may not be able to do your work.
+
+## Models and prices
+
+Any model in the price list can be the "what if" model. The list is a snapshot of [LiteLLM's catalogue](https://github.com/BerriAI/litellm), dated in every report. To use a newer one:
+
+```bash
+curl -O https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json
+centwise whatif --prices model_prices_and_context_window.json
+```
+
+If a model has no price, CentWise says so and leaves it out. It never guesses.
+
+## Other tools
+
+For a tool CentWise doesn't read, write one JSON object per request and pass it with `--file`:
+
+```json
+{"session":"a","time":"2026-12-17T09:00:00Z","model":"gpt-6.1-sol","input":500,"cache_read":10000,"cache_write":0,"output":100,"prompt":1}
+```
+
+`input` excludes cached tokens. `cache_read`, `cache_write`, `output` and `prompt` are optional.
 
 ## Privacy
 
-These are the rules v0.1 is being built to:
-
-- Logs are read locally and never changed.
-- CentWise stores token counts, model names, timestamps and project folder names. It does not store prompts, replies or code.
-- It sends no telemetry. The network is used only when you run `centwise prices --update`.
+- Logs are opened read-only, and nothing is written to disk.
+- Prompts, replies and code are never stored or printed. Reports show model names, project folder names, session IDs and costs.
+- The program has no network code.
 
 ## Not in scope
 
@@ -83,4 +130,4 @@ Remove prompts, replies, code, paths and account details before sharing a log.
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](./LICENSE). Price data: see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md).

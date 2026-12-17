@@ -1,0 +1,12 @@
+[package]
+name = "centwise"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+license = "MIT"
+description = "What would your coding agent sessions have cost on another model? Cache-aware, local, no telemetry."
+repository = "https://github.com/ONZYM/centwise"
+
+[dependencies]
+centwise-core = { path = "../centwise-core", version = "0.1.0" }
+serde_json = "1"
