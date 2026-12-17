@@ -1,0 +1,7 @@
+[package]
+name = "centwise-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Cache-aware cost replay for coding agent sessions"
+repository = "https://github.com/ONZYM/centwise"
