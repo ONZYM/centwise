@@ -4,15 +4,35 @@
 
 CentWise reads the usage logs that Claude Code, Codex and Gemini CLI keep on your computer. It replays your sessions on any of 4,700+ priced models, including the cost of rebuilding the prompt cache. No account, no proxy, nothing uploaded.
 
-> **Status: early release.** So far it has only been tested on invented logs, on Linux. Its Codex and Gemini totals match ccusage on those. It has not been tested on real logs, macOS or Windows yet, so please report anything that looks wrong.
+> **Status: early release.** So far it has only been tested on invented logs, where its Codex and Gemini totals match ccusage. Those tests run on Windows, macOS and Linux. It has not been tried on real logs yet, so please report anything that looks wrong.
 
 ## Install
 
-You need [Rust](https://rustup.rs) 1.82 or later.
+You don't need Rust or any developer tools. Copy one line, paste it, press Enter.
 
-```bash
-cargo install --git https://github.com/ONZYM/centwise centwise
+**Windows:** open PowerShell (press the Windows key, type `PowerShell`, press Enter) and paste:
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://github.com/ONZYM/centwise/releases/latest/download/centwise-installer.ps1 | iex"
 ```
+
+**macOS and Linux:** open Terminal and paste:
+
+```sh
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ONZYM/centwise/releases/latest/download/centwise-installer.sh | sh
+```
+
+Then close the window, open a new one, and run `centwise whatif`.
+
+The installer puts one small program in a `.local/bin` folder in your home folder. To remove CentWise, delete `centwise` (or `centwise.exe`) from that folder.
+
+<details>
+<summary>Other ways to install</summary>
+
+- **Download it yourself.** The [latest release](https://github.com/ONZYM/centwise/releases/latest) has a ready-made file for each computer: `x86_64-pc-windows-msvc.zip` for most Windows PCs, `aarch64-apple-darwin` for Macs with Apple chips, `x86_64-apple-darwin` for older Intel Macs, and `x86_64-unknown-linux-gnu` for most Linux PCs.
+- **Double-click on Windows.** Unzip the Windows file and double-click `centwise.exe`. It shows your report and waits until you press Enter. The program isn't signed yet, so Windows may say "Windows protected your PC". Click **More info**, then **Run anyway**.
+- **From source,** if you already have [Rust](https://rustup.rs) 1.82 or later: `cargo install --git https://github.com/ONZYM/centwise centwise`
+</details>
 
 ## Use
 
