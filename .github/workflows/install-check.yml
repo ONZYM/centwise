@@ -1,0 +1,43 @@
+# Runs the install commands from the README against the latest release, on
+# Windows, macOS and Linux, after each release (or by hand from the Actions tab).
+name: Install check
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    name: Install on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15, macos-15-intel, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install (macOS and Linux command from the README)
+        if: runner.os != 'Windows'
+        run: |
+          curl --proto '=https' --tlsv1.2 -LsSf https://github.com/ONZYM/centwise/releases/latest/download/centwise-installer.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Install (Windows command from the README)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -c "irm https://github.com/ONZYM/centwise/releases/latest/download/centwise-installer.ps1 | iex"
+          Add-Content $env:GITHUB_PATH "$env:USERPROFILE\.local\bin"
+      - name: Run on the test logs
+        shell: bash
+        run: |
+          centwise --version
+          logs="$PWD/crates/centwise/tests/fixtures/home"
+          if command -v cygpath >/dev/null; then logs=$(cygpath -w "$logs"); fi
+          HOME="$logs" centwise sessions | tee out.txt
+          grep -q '3 session(s)' out.txt

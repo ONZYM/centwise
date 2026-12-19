@@ -98,13 +98,42 @@ fn parse_args(argv: impl Iterator<Item = String>) -> Result<Args, String> {
 }
 
 fn main() -> ExitCode {
-    match parse_args(std::env::args().skip(1)).and_then(run) {
+    let mut argv: Vec<String> = std::env::args().skip(1).collect();
+    // Opened by double-click: show the main report instead of the help, and keep
+    // the window open, because it closes as soon as the program ends.
+    let double_clicked = argv.is_empty() && own_console_window();
+    if double_clicked {
+        argv.push("whatif".into());
+    }
+    let code = match parse_args(argv.into_iter()).and_then(run) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             eprintln!("centwise: {e}");
             ExitCode::FAILURE
         }
+    };
+    if double_clicked {
+        println!("\nFor more, open a terminal and run: centwise help\nPress Enter to close this window.");
+        let _ = std::io::stdin().read_line(&mut String::new());
     }
+    code
+}
+
+/// True when Windows opened a console window just for this program, as it does
+/// on a double-click, rather than it being run from a terminal.
+#[cfg(windows)]
+fn own_console_window() -> bool {
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetConsoleProcessList(list: *mut u32, count: u32) -> u32;
+    }
+    let mut ids = [0u32; 2];
+    // SAFETY: the buffer holds `count` entries.
+    unsafe { GetConsoleProcessList(ids.as_mut_ptr(), ids.len() as u32) == 1 }
+}
+#[cfg(not(windows))]
+fn own_console_window() -> bool {
+    false
 }
 
 fn run(a: Args) -> Result<(), String> {
